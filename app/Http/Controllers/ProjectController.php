@@ -17,8 +17,7 @@ class ProjectController extends Controller
 {
     public function index()
     {
-        $projects = Project::with('brand')->get();
-        return view('projects.index', compact('projects'));
+        return redirect()->route('brands.index');
     }
 
     public function create()
