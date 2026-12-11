@@ -3098,11 +3098,16 @@
 
             const fd = new FormData();
             fd.append('action', 'save_only');
-            files.forEach(f => {
+            const sanitizeFile = (f) => {
+                const safeName = f.name.replace(/['"`<>\\/:|?*]/g, '_');
+                return safeName !== f.name ? new File([f], safeName, { type: f.type }) : f;
+            };
+            const sanitizedFiles = files.map(sanitizeFile);
+            sanitizedFiles.forEach(f => {
                 fd.append('final_designs_files[]', f);
             });
-            if (files.length === 1) {
-                fd.append('final_designs_file', files[0]);
+            if (sanitizedFiles.length === 1) {
+                fd.append('final_designs_file', sanitizedFiles[0]);
             }
 
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
