@@ -2805,16 +2805,52 @@
             }
         }
 
-        function removeSpecificRefFile(boxId, index) {
+        async function removeSpecificRefFile(boxId, index) {
+            if (!confirm('Are you sure you want to remove this reference image?')) {
+                return;
+            }
+
+            const taskId = currentTaskData?.id || document.getElementById('modalTaskTitle')?.getAttribute('data-task-id');
+            if (!taskId) return;
+
             const box = document.getElementById(boxId);
-            if (box) box.style.display = 'none';
-            const form = document.getElementById('submitStageForm');
-            if (form) {
-                let input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = 'delete_reference_file_indices[]';
-                input.value = index;
-                form.appendChild(input);
+            if (box) box.style.opacity = '0.4';
+
+            const fd = new FormData();
+            fd.append('action', 'save_only');
+            fd.append('delete_reference_file_indices[]', index);
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+
+            try {
+                const res = await fetch(`/deliverables/${taskId}/submit`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken || '',
+                        'Accept': 'application/json'
+                    },
+                    body: fd
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    window._deliverableModalModified = true;
+                    window.dispatchEvent(new CustomEvent('toast', { detail: { message: 'Reference image removed.', type: 'success' } }));
+                    if (data.deliverable) {
+                        if (window.projectDeliverables) window.projectDeliverables[taskId] = data.deliverable;
+                        currentTaskData = data.deliverable;
+                        openTaskModal(data.deliverable);
+                    } else if (box) {
+                        box.remove();
+                    }
+                } else {
+                    if (box) box.style.opacity = '1';
+                    window.dispatchEvent(new CustomEvent('toast', { detail: { message: data.message || 'Failed to remove reference image.', type: 'error' } }));
+                }
+            } catch (err) {
+                console.error('Remove reference error:', err);
+                if (box) box.style.opacity = '1';
+                window.dispatchEvent(new CustomEvent('toast', { detail: { message: 'Failed to remove reference image.', type: 'error' } }));
             }
         }
 
