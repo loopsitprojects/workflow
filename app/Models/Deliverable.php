@@ -408,6 +408,11 @@ class Deliverable extends Model
         return $this->hasMany(DeliverableReassignment::class)->latest();
     }
 
+    public function reassignmentsHistory()
+    {
+        return $this->reassignments()->with('fromUser', 'toUser', 'reassignedBy');
+    }
+
     public function getReassignmentsHistoryAttribute()
     {
         return $this->reassignments()->with('fromUser', 'toUser', 'reassignedBy')->get();
