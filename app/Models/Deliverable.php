@@ -543,8 +543,17 @@ class Deliverable extends Model
 
         // Closed or Done tasks have no active assignment
         $stage = $this->approval_stage ?: 'Writer';
-        if ($stage === 'Closed' || strtolower(trim((string)$this->status)) === 'done') {
+        $statusLower = strtolower(trim((string)$this->status));
+        if ($stage === 'Closed' || $statusLower === 'done') {
             return false;
+        }
+
+        // For Campaign / Pitch Kanban, when status is in_progress or to_do (e.g. sent back for revision),
+        // the active responsible person is the Assignee (writer/designer), not the Approver.
+        $wfType = strtolower((string) ($this->project?->workflow_type ?? ''));
+        if (in_array($wfType, ['campaign', 'pitch']) && in_array($statusLower, ['to_do', 'todo', 'in_progress', 'in progress'])) {
+            $activeUserId = (int) ($this->writer_id ?: ($this->designer_id ?: ($this->parent?->writer_id ?: $this->project?->writer_id)));
+            return $activeUserId > 0 && $userId === $activeUserId;
         }
 
         // Determine active responsible user ID based on current stage (Stage-Aware Actionable Inbox)
