@@ -1124,7 +1124,14 @@ async function quickUploadCardFile(event, taskId) {
 }
 
 async function quickRemoveDeliverableFile(taskId, fileIndex) {
-    if (!confirm('Are you sure you want to remove this uploaded work file?')) return;
+    const confirmed = await window.customConfirm({
+        title: 'Remove Uploaded Work?',
+        message: 'Are you sure you want to remove this uploaded work file?',
+        confirmText: 'Remove',
+        isDanger: true,
+        type: 'danger'
+    });
+    if (!confirmed) return;
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     try {
         const res = await fetch(`/deliverables/${taskId}/submit`, {
