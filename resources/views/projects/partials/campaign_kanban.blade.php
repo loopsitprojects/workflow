@@ -2063,9 +2063,9 @@ async function confirmUploadDeliverable() {
 
         // File uploaded! Mark card
         card.setAttribute('data-has-file', 'true');
-        if (result && result.deliverable && campaignDeliverablesData[taskId]) {
-            campaignDeliverablesData[taskId].final_designs_list = result.deliverable.final_designs_list || [];
-            campaignDeliverablesData[taskId].final_designs_urls_list = result.deliverable.final_designs_urls_list || [];
+        if (data && data.deliverable && campaignDeliverablesData[taskId]) {
+            campaignDeliverablesData[taskId].final_designs_list = data.deliverable.final_designs_list || [];
+            campaignDeliverablesData[taskId].final_designs_urls_list = data.deliverable.final_designs_urls_list || [];
             campaignDeliverablesData[taskId].has_artwork = true;
         }
         closeUploadDeliverableModal();
