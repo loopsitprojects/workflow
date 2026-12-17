@@ -3164,6 +3164,17 @@ class DeliverableController extends Controller
             'reassignment_reason' => 'nullable|string|max:500',
         ]);
 
+        $isCreator = $user && ((int) $user->id === (int) $deliverable->effective_creator_id);
+        if (!$isAdmin && !$isCreator) {
+            if (($request->has('concept') && ($validated['concept'] ?? null) !== $deliverable->concept) ||
+                ($request->has('notes') && ($validated['notes'] ?? null) !== $deliverable->notes)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only the person who created this deliverable can edit its brief/description.'
+                ], 403);
+            }
+        }
+
         $deliverable->title = $validated['title'];
         if (array_key_exists('concept', $validated)) {
             $deliverable->concept = \App\Services\HtmlSanitizer::clean($validated['concept']);

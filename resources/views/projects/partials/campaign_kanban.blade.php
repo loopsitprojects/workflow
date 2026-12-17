@@ -3523,6 +3523,7 @@ function renderCampaignDetailsModalContent(task) {
     const hasPostCopy = Boolean(task.post_copy && String(task.post_copy).trim());
     const hasNotes = Boolean(task.notes && String(task.notes).trim() && String(task.notes).trim() !== String(task.concept || '').trim());
     const hasAnyBrief = hasConcept || hasCaption || hasPostCopy || hasNotes;
+    const canEditBrief = Boolean(kanbanIsAdmin || (task.created_by && Number(task.created_by) === Number(kanbanCurrentUserId)));
 
     let briefCardHtml = `
         <div class="cd-detail-card">
@@ -3535,7 +3536,7 @@ function renderCampaignDetailsModalContent(task) {
                         Deliverable Brief
                     </span>
                 </div>
-                ${hasAnyBrief ? `
+                ${(hasAnyBrief && canEditBrief) ? `
                     <button type="button" 
                             onclick="toggleCampaignBriefEditor(${task.id}, true)"
                             style="background: transparent; border: 1px solid var(--card-border); color: #2563eb; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s;"
@@ -3560,13 +3561,13 @@ function renderCampaignDetailsModalContent(task) {
                 <div style="font-size: 12.5px; font-weight: 500; color: var(--color-text-secondary);">
                     No brief or creative notes have been added yet for this deliverable.
                 </div>
-                <button type="button" 
+                ${canEditBrief ? `<button type="button" 
                         onclick="toggleCampaignBriefEditor(${task.id}, true)"
                         class="cd-btn-primary"
                         style="padding: 6px 14px; font-size: 11.5px; border-radius: 7px; margin-top: 2px;">
                     <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     <span>+ Add Deliverable Brief</span>
-                </button>
+                </button>` : ''}
             </div>
         `;
     } else {
